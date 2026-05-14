@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3D Fabric Tool</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f5f3;
+    --surface: #ffffff;
+    --surface2: #f0f0ee;
+    --border: #e0e0dc;
+    --text: #1a1a1a;
+    --text-dim: #666;
+    --text-dimmer: #aaa;
+    --accent-gap: #0066ff;
+    --accent-on: #5aaadc;
+    --accent-ath: #7c5cbf;
+    --accent: #0066ff;
+    --mono: 'DM Mono', monospace;
+    --sans: 'DM Sans', sans-serif;
+    --radius: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    color: var(--text-dim);
+  }
+
+  .logo span { color: var(--text); }
+
+  .nav-tabs {
+    display: flex;
+    gap: 2px;
+  }
+
+  .nav-tab {
+    padding: 6px 16px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-dim);
+    border: none;
+    background: none;
+    transition: all 0.15s;
+  }
+
+  .nav-tab:hover { color: var(--text); background: var(--surface); }
+  .nav-tab.active { color: var(--text); background: var(--surface2); }
+
+  /* MAIN */
+  .main { max-width: 900px; margin: 0 auto; padding: 40px 24px; }
+
+  /* BRAND SELECTOR */
+  .brand-selector {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 32px;
+  }
+
+  .brand-btn {
+    padding: 8px 20px;
+    border-radius: 40px;
+    border: 1px solid var(--border);
+    background: none;
+    color: var(--text-dim);
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .brand-btn:hover { border-color: var(--text-dim); color: var(--text); }
+
+  .brand-btn.active[data-brand="GAP"] { background: var(--accent-gap); border-color: var(--accent-gap); color: #fff; }
+  .brand-btn.active[data-brand="ON"]  { background: var(--accent-on);  border-color: var(--accent-on);  color: #fff; }
+  .brand-btn.active[data-brand="ATH"] { background: var(--accent-ath); border-color: var(--accent-ath); color: #fff; }
+
+  /* SEARCH */
+  .search-wrap {
+    position: relative;
+    margin-bottom: 32px;
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-dimmer);
+    font-size: 16px;
+  }
+
+  .search-input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px 14px 44px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .search-input::placeholder { color: var(--text-dimmer); }
+  .search-input:focus { border-color: var(--accent); }
+
+  /* RESULTS */
+  .results-label {
+    font-size: 11px;
+    font-family: var(--mono);
+    letter-spacing: 0.1em;
+    color: var(--text-dimmer);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .result-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 12px;
+    overflow: hidden;
+    animation: fadeIn 0.2s ease;
+  }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .card-header {
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .card-style {
+    font-family: var(--mono);
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .card-meta {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .badge {
+    padding: 3px 10px;
+    border-radius: 40px;
+    font-size: 10px;
+    font-family: var(--mono);
+    letter-spacing: 0.08em;
+    font-weight: 500;
+  }
+
+  .badge-gap { background: rgba(0,102,255,0.1); color: #0052cc; }
+  .badge-on  { background: rgba(90,170,220,0.15); color: #2a7aaa; }
+  .badge-ath { background: rgba(124,92,191,0.12); color: #6040aa; }
+  .badge-sub { background: rgba(200,140,0,0.1); color: #996600; }
+
+  .card-comment {
+    padding: 16px 18px;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.8;
+    color: #ccc;
+    white-space: pre-wrap;
+    position: relative;
+  }
+
+  .copy-btn {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text-dim);
+    font-size: 11px;
+    font-family: var(--sans);
+    padding: 4px 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .copy-btn:hover { background: var(--border); color: var(--text); }
+  .copy-btn.copied { background: #1a3a1a; border-color: #2a6a2a; color: #4caf50; }
+
+  .mc-link { color: var(--accent); text-decoration: none; }
+  .mc-link:hover { text-decoration: underline; }
+
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-dimmer);
+    font-size: 14px;
+  }
+
+  /* ADMIN PAGE */
+  .admin-wrap { max-width: 900px; margin: 0 auto; padding: 40px 24px; }
+
+  .admin-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 24px;
+    overflow: hidden;
+  }
+
+  .admin-section-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .admin-section-title {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+  }
+
+  .admin-section-body { padding: 20px; }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .form-grid.three { grid-template-columns: 1fr 1fr 1fr; }
+  .form-grid.full { grid-template-columns: 1fr; }
+
+  .form-field { display: flex; flex-direction: column; gap: 6px; }
+  .form-label { font-size: 11px; font-family: var(--mono); color: var(--text-dim); letter-spacing: 0.06em; }
+
+  .form-input, .form-select, .form-textarea {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 9px 12px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.15s;
+    width: 100%;
+  }
+
+  .form-textarea { min-height: 80px; resize: vertical; }
+  .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--accent); }
+  .form-select option { background: var(--surface2); }
+
+  .btn {
+    padding: 9px 20px;
+    border-radius: 6px;
+    border: none;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: var(--sans);
+  }
+
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #0052cc; }
+  .btn-danger { background: #2a1a1a; color: #ff6b6b; border: 1px solid #3a2020; }
+  .btn-danger:hover { background: #3a1a1a; }
+  .btn-ghost { background: var(--surface2); color: var(--text-dim); border: 1px solid var(--border); }
+  .btn-ghost:hover { color: var(--text); }
+  .btn-sm { padding: 5px 12px; font-size: 12px; }
+
+  /* TABLE */
+  .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .data-table th {
+    text-align: left;
+    padding: 10px 12px;
+    font-size: 11px;
+    font-family: var(--mono);
+    letter-spacing: 0.08em;
+    color: var(--text-dimmer);
+    border-bottom: 1px solid var(--border);
+    font-weight: 400;
+  }
+  .data-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-dim);
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table tr:hover td { background: var(--surface2); }
+  .data-table .actions { display: flex; gap: 6px; }
+
+  /* CSV IMPORT */
+  .csv-area {
+    background: var(--surface2);
+    border: 1px dashed var(--border);
+    border-radius: 6px;
+    padding: 14px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-dim);
+    width: 100%;
+    min-height: 120px;
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .csv-area:focus { border-color: var(--accent); }
+
+  .csv-hint {
+    font-size: 11px;
+    font-family: var(--mono);
+    color: var(--text-dimmer);
+    margin-top: 8px;
+    line-height: 1.6;
+  }
+
+  /* SEASON BADGE */
+  .season-tag {
+    display: inline-block;
+    padding: 2px 8px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-size: 10px;
+    font-family: var(--mono);
+    color: var(--text-dimmer);
+  }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: fadeIn 0.15s ease;
+  }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    width: 560px;
+    max-width: 90vw;
+    max-height: 85vh;
+    overflow-y: auto;
+  }
+
+  .modal-header {
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .modal-title { font-size: 14px; font-weight: 600; }
+  .modal-close { background: none; border: none; color: var(--text-dim); font-size: 20px; cursor: pointer; line-height: 1; }
+  .modal-body { padding: 20px; }
+  .modal-footer { padding: 16px 20px; border-top: 1px solid var(--border); display: flex; gap: 8px; justify-content: flex-end; }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 18px;
+    font-size: 13px;
+    z-index: 300;
+    animation: slideUp 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .toast.success { border-color: #b0d8b0; background: #f0faf0; color: #2a7a2a; }
+  .toast.error { border-color: #f0b0b0; background: #fdf0f0; color: #cc3333; }
+
+  @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  .loading { text-align: center; padding: 40px; color: var(--text-dimmer); font-family: var(--mono); font-size: 13px; }
+
+  .divider { height: 1px; background: var(--border); margin: 16px 0; }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: #ccc; border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">3D <span>FABRIC TOOL</span></div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="switchPage('search')">Search</button>
+    <button class="nav-tab" onclick="switchPage('admin')">Manage</button>
+  </div>
+</div>
+
+<!-- SEARCH PAGE -->
+<div id="page-search" class="tab-content active">
+  <div class="main">
+    <div class="brand-selector">
+      <button class="brand-btn active" data-brand="GAP" onclick="selectBrand('GAP')">GAP</button>
+      <button class="brand-btn" data-brand="ON" onclick="selectBrand('ON')">ON</button>
+      <button class="brand-btn" data-brand="ATH" onclick="selectBrand('ATH')">ATH</button>
+    </div>
+
+    <div class="search-wrap">
+      <span class="search-icon">⌕</span>
+      <input class="search-input" id="searchInput" type="text"
+        placeholder="Style number or RD number..."
+        oninput="handleSearch()" autocomplete="off" spellcheck="false">
+    </div>
+
+    <div id="searchResults"></div>
+  </div>
+</div>
+
+<!-- ADMIN PAGE -->
+<div id="page-admin" class="tab-content">
+  <div class="admin-wrap">
+
+    <!-- ADD FABRIC -->
+    <div class="admin-section">
+      <div class="admin-section-header">
+        <div class="admin-section-title">FABRIC (RD)</div>
+        <button class="btn btn-primary btn-sm" onclick="showFabricModal()">+ Add Fabric</button>
+      </div>
+      <div class="admin-section-body">
+        <div style="margin-bottom:16px; display:flex; gap:8px; align-items:center;">
+          <input class="form-input" id="fabricSearch" placeholder="Search RD..." oninput="renderFabricTable()" style="max-width:260px;">
+        </div>
+        <div id="fabricTableWrap"><div class="loading">Loading...</div></div>
+      </div>
+    </div>
+
+    <!-- ADD STYLE -->
+    <div class="admin-section">
+      <div class="admin-section-header">
+        <div class="admin-section-title">STYLES</div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-ghost btn-sm" onclick="showImportModal()">↑ CSV Import</button>
+          <button class="btn btn-primary btn-sm" onclick="showStyleModal()">+ Add Style</button>
+        </div>
+      </div>
+      <div class="admin-section-body">
+        <div style="margin-bottom:16px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <input class="form-input" id="styleSearch" placeholder="Search style or RD..." oninput="renderStyleTable()" style="max-width:220px;">
+          <select class="form-select" id="filterBrand" onchange="renderStyleTable()" style="max-width:120px;">
+            <option value="">All Brands</option>
+            <option>GAP</option><option>ON</option><option>ATH</option>
+          </select>
+          <select class="form-select" id="filterSeason" onchange="renderStyleTable()" style="max-width:140px;">
+            <option value="">All Seasons</option>
+          </select>
+          <button class="btn btn-danger btn-sm" onclick="confirmClearStyles()">Clear Season</button>
+        </div>
+        <div id="styleTableWrap"><div class="loading">Loading...</div></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- FABRIC MODAL -->
+<div id="fabricModal" class="modal-overlay" style="display:none;" onclick="closeModal('fabricModal',event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-title" id="fabricModalTitle">Add Fabric</div>
+      <button class="modal-close" onclick="closeModal('fabricModal')">×</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="fabricEditId">
+      <div class="form-grid full">
+        <div class="form-field">
+          <label class="form-label">RD NUMBER *</label>
+          <input class="form-input" id="fabricRd" placeholder="e.g. RD1029208">
+        </div>
+        <div class="form-field">
+          <label class="form-label">DESCRIPTION</label>
+          <textarea class="form-textarea" id="fabricDesc" placeholder="e.g. Rib – Variegated, 97% Cotton Better Cotton (BCI), 3% Elastane Conventional Spandex, 320gsm"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('fabricModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveFabric()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- STYLE MODAL -->
+<div id="styleModal" class="modal-overlay" style="display:none;" onclick="closeModal('styleModal',event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-title" id="styleModalTitle">Add Style</div>
+      <button class="modal-close" onclick="closeModal('styleModal')">×</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="styleEditId">
+      <div class="form-grid">
+        <div class="form-field">
+          <label class="form-label">STYLE NUMBER *</label>
+          <input class="form-input" id="styleNumber" placeholder="e.g. GS123456">
+        </div>
+        <div class="form-field">
+          <label class="form-label">BRAND *</label>
+          <select class="form-select" id="styleBrand">
+            <option value="">Select...</option>
+            <option>GAP</option><option>ON</option><option>ATH</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label class="form-label">SEASON *</label>
+          <input class="form-input" id="styleSeason" placeholder="e.g. SP26">
+        </div>
+        <div class="form-field">
+          <label class="form-label">ACTUAL RD * <span style="color:var(--text-dimmer);font-size:10px;">(must exist in fabrics)</span></label>
+          <input class="form-input" id="styleRdActual" placeholder="e.g. RD1029208">
+        </div>
+        <div class="form-field">
+          <label class="form-label">SUBSTITUTE RD <span style="color:var(--text-dimmer);font-size:10px;">(leave blank if none)</span></label>
+          <input class="form-input" id="styleRdSub" placeholder="e.g. RD1061620">
+        </div>
+        <div class="form-field">
+          <label class="form-label">MC LINK</label>
+          <input class="form-input" id="styleMcLink" placeholder="https://plmprod...">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('styleModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveStyle()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- CSV IMPORT MODAL -->
+<div id="importModal" class="modal-overlay" style="display:none;" onclick="closeModal('importModal',event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-title">CSV Import</div>
+      <button class="modal-close" onclick="closeModal('importModal')">×</button>
+    </div>
+    <div class="modal-body">
+      <div style="margin-bottom:16px;">
+        <div style="display:flex;gap:8px;margin-bottom:12px;">
+          <button class="btn btn-ghost btn-sm" id="importTabStyles" onclick="switchImportTab('styles')" style="background:var(--surface2);">Styles</button>
+          <button class="btn btn-ghost btn-sm" id="importTabFabrics" onclick="switchImportTab('fabrics')">Fabrics</button>
+        </div>
+        <div id="importHintStyles">
+          <div class="csv-hint">Paste CSV with headers. Required columns:<br>
+          <strong>style_number, brand, season, rd_actual</strong><br>
+          Optional: rd_substitute, mc_link<br><br>
+          Example:<br>
+          style_number,brand,season,rd_actual,rd_substitute,mc_link<br>
+          GS123456,GAP,SP26,RD1029208,,https://plmprod...<br>
+          GS789012,ON,SP26,RD1066110,RD1061620,</div>
+        </div>
+        <div id="importHintFabrics" style="display:none;">
+          <div class="csv-hint">Paste CSV with headers. Required columns:<br>
+          <strong>rd_number</strong><br>
+          Optional: description<br><br>
+          Example:<br>
+          rd_number,description<br>
+          RD1029208,"100% Cotton, 280gsm"<br>
+          RD1061620,"Rib – Variegated, 97% Cotton, 3% Elastane"</div>
+        </div>
+      </div>
+      <textarea class="csv-area" id="csvInput" placeholder="Paste your CSV here..."></textarea>
+      <div id="importPreview" style="margin-top:12px;font-size:12px;font-family:var(--mono);color:var(--text-dimmer);"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('importModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="runImport()">Import</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast" class="toast" style="display:none;"></div>
+
+<script>
+const SUPABASE_URL = 'https://lhaueektlnyyhxpjxqee.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_7UpfJrLI5guoIzqQ15_L-w_QWigwN9s';
+
+const BRAND_TECH = { GAP: 'Adia Chien', ON: 'Yoko Yeh', ATH: 'Jan Tu' };
+
+let currentBrand = 'GAP';
+let fabrics = [];
+let styles = [];
+let importTab = 'styles';
+
+// ─── API ───────────────────────────────────────────────────────────────────
+
+async function api(method, table, body = null, id = null) {
+  let url = `${SUPABASE_URL}/rest/v1/${table}`;
+  if (id) url += `?id=eq.${id}`;
+  const opts = {
+    method,
+    headers: {
+      'apikey': SUPABASE_KEY,
+      'Authorization': `Bearer ${SUPABASE_KEY}`,
+      'Content-Type': 'application/json',
+      'Prefer': method === 'POST' ? 'return=representation' : 'return=representation'
+    }
+  };
+  if (body) opts.body = JSON.stringify(body);
+  const res = await fetch(url, opts);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.message || err.details || res.statusText);
+  }
+  if (res.status === 204) return [];
+  return res.json();
+}
+
+async function fetchAll(table, order = 'created_at') {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?order=${order}&limit=1000`, {
+    headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` }
+  });
+  return res.json();
+}
+
+// ─── LOAD DATA ─────────────────────────────────────────────────────────────
+
+async function loadData() {
+  try {
+    [fabrics, styles] = await Promise.all([
+      fetchAll('fabrics', 'rd_number'),
+      fetchAll('styles', 'style_number')
+    ]);
+    populateSeasonFilter();
+    renderFabricTable();
+    renderStyleTable();
+  } catch (e) {
+    showToast('Failed to load data: ' + e.message, 'error');
+  }
+}
+
+// ─── SEARCH ────────────────────────────────────────────────────────────────
+
+function selectBrand(brand) {
+  currentBrand = brand;
+  document.querySelectorAll('.brand-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`[data-brand="${brand}"]`).classList.add('active');
+  handleSearch();
+}
+
+function handleSearch() {
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  const wrap = document.getElementById('searchResults');
+  if (!q) { wrap.innerHTML = ''; return; }
+
+  const brandStyles = styles.filter(s => s.brand === currentBrand);
+
+  // Search by style number or RD
+  const results = brandStyles.filter(s =>
+    s.style_number.toLowerCase().includes(q) ||
+    s.rd_actual.toLowerCase().includes(q) ||
+    (s.rd_substitute && s.rd_substitute.toLowerCase().includes(q))
+  );
+
+  if (!results.length) {
+    wrap.innerHTML = `<div class="empty-state">No results found for <strong>${q}</strong> in ${currentBrand}</div>`;
+    return;
+  }
+
+  wrap.innerHTML = `<div class="results-label">${results.length} result${results.length > 1 ? 's' : ''}</div>` +
+    results.map(s => renderCard(s)).join('');
+}
+
+function renderCard(s) {
+  const fabric_actual = fabrics.find(f => f.rd_number === s.rd_actual);
+  const fabric_sub = s.rd_substitute ? fabrics.find(f => f.rd_number === s.rd_substitute) : null;
+  const tech = BRAND_TECH[s.brand];
+  const isSub = !!s.rd_substitute;
+
+  let comment;
+  if (isSub) {
+    const subDesc = fabric_sub ? fabric_sub.description || '' : '';
+    comment = `1. 3D Fabric: *Used SUBSTITUTE FABRIC ${s.rd_substitute}${subDesc ? ' ' + subDesc : ''}
+   Actual FABRIC ${s.rd_actual}
+2. 3D Tech: ${tech}
+3. Measurements Chart Link${s.mc_link ? '\n__' + s.mc_link + '__' : '\n(link pending)'}`;
+  } else {
+    comment = `1. 3D Fabric/s
+   ACTUAL FABRIC
+   Fabric ${s.rd_actual}
+2. 3D Tech: ${tech}
+3. Measurement Chart Link${s.mc_link ? '\n__' + s.mc_link + '__' : '\n(link pending)'}`;
+  }
+
+  const badgeClass = `badge-${s.brand.toLowerCase()}`;
+  const subBadge = isSub ? `<span class="badge badge-sub">SUBSTITUTE</span>` : '';
+
+  return `<div class="result-card">
+    <div class="card-header">
+      <div class="card-style">${s.style_number}</div>
+      <div class="card-meta">
+        ${subBadge}
+        <span class="season-tag">${s.season}</span>
+        <span class="badge ${badgeClass}">${s.brand}</span>
+      </div>
+    </div>
+    <div class="card-comment" id="comment-${s.id}">${comment}
+<button class="copy-btn" onclick="copyComment('${s.id}', this)">Copy</button></div>
+  </div>`;
+}
+
+function copyComment(id, btn) {
+  const el = document.getElementById(`comment-${id}`);
+  const text = el.innerText.replace('Copy', '').replace('Copied!', '').trim();
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+// ─── PAGE SWITCH ──────────────────────────────────────────────────────────
+
+function switchPage(page) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));
+  document.getElementById(`page-${page}`).classList.add('active');
+  event.target.classList.add('active');
+  if (page === 'admin') loadData();
+}
+
+// ─── FABRIC TABLE ─────────────────────────────────────────────────────────
+
+function renderFabricTable() {
+  const q = (document.getElementById('fabricSearch')?.value || '').toLowerCase();
+  const filtered = fabrics.filter(f =>
+    f.rd_number.toLowerCase().includes(q) ||
+    (f.description || '').toLowerCase().includes(q)
+  );
+  const wrap = document.getElementById('fabricTableWrap');
+  if (!filtered.length) { wrap.innerHTML = `<div style="color:var(--text-dimmer);font-size:13px;padding:16px 0;">No fabrics found.</div>`; return; }
+  wrap.innerHTML = `<table class="data-table">
+    <thead><tr><th>RD NUMBER</th><th>DESCRIPTION</th><th></th></tr></thead>
+    <tbody>${filtered.map(f => `
+      <tr>
+        <td style="color:var(--text);">${f.rd_number}</td>
+        <td title="${f.description || ''}">${f.description || '—'}</td>
+        <td><div class="actions">
+          <button class="btn btn-ghost btn-sm" onclick='editFabric(${JSON.stringify(f)})'>Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteFabric('${f.id}','${f.rd_number}')">Del</button>
+        </div></td>
+      </tr>`).join('')}
+    </tbody>
+  </table>`;
+}
+
+// ─── STYLE TABLE ──────────────────────────────────────────────────────────
+
+function populateSeasonFilter() {
+  const seasons = [...new Set(styles.map(s => s.season))].sort();
+  const sel = document.getElementById('filterSeason');
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">All Seasons</option>' +
+    seasons.map(s => `<option${s === cur ? ' selected' : ''}>${s}</option>`).join('');
+}
+
+function renderStyleTable() {
+  const q = (document.getElementById('styleSearch')?.value || '').toLowerCase();
+  const brand = document.getElementById('filterBrand')?.value || '';
+  const season = document.getElementById('filterSeason')?.value || '';
+
+  const filtered = styles.filter(s =>
+    (!brand || s.brand === brand) &&
+    (!season || s.season === season) &&
+    (s.style_number.toLowerCase().includes(q) ||
+     s.rd_actual.toLowerCase().includes(q) ||
+     (s.rd_substitute || '').toLowerCase().includes(q))
+  );
+
+  const wrap = document.getElementById('styleTableWrap');
+  if (!filtered.length) { wrap.innerHTML = `<div style="color:var(--text-dimmer);font-size:13px;padding:16px 0;">No styles found.</div>`; return; }
+
+  wrap.innerHTML = `<table class="data-table">
+    <thead><tr><th>STYLE</th><th>BRAND</th><th>SEASON</th><th>ACTUAL RD</th><th>SUB RD</th><th>MC LINK</th><th></th></tr></thead>
+    <tbody>${filtered.map(s => `
+      <tr>
+        <td style="color:var(--text);">${s.style_number}</td>
+        <td><span class="badge badge-${s.brand.toLowerCase()}">${s.brand}</span></td>
+        <td><span class="season-tag">${s.season}</span></td>
+        <td>${s.rd_actual}</td>
+        <td>${s.rd_substitute || '—'}</td>
+        <td>${s.mc_link ? `<a href="${s.mc_link}" target="_blank" class="mc-link">link ↗</a>` : '—'}</td>
+        <td><div class="actions">
+          <button class="btn btn-ghost btn-sm" onclick='editStyle(${JSON.stringify(s).replace(/'/g, "&#39;")})'>Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteStyle('${s.id}','${s.style_number}')">Del</button>
+        </div></td>
+      </tr>`).join('')}
+    </tbody>
+  </table>`;
+}
+
+// ─── FABRIC CRUD ──────────────────────────────────────────────────────────
+
+function showFabricModal(data = null) {
+  document.getElementById('fabricModalTitle').textContent = data ? 'Edit Fabric' : 'Add Fabric';
+  document.getElementById('fabricEditId').value = data?.id || '';
+  document.getElementById('fabricRd').value = data?.rd_number || '';
+  document.getElementById('fabricDesc').value = data?.description || '';
+  document.getElementById('fabricRd').disabled = !!data;
+  document.getElementById('fabricModal').style.display = 'flex';
+}
+
+function editFabric(f) { showFabricModal(f); }
+
+async function saveFabric() {
+  const id = document.getElementById('fabricEditId').value;
+  const rd = document.getElementById('fabricRd').value.trim();
+  const desc = document.getElementById('fabricDesc').value.trim();
+  if (!rd) { showToast('RD number is required', 'error'); return; }
+  try {
+    if (id) {
+      await api('PATCH', 'fabrics', { description: desc }, id);
+      fabrics = fabrics.map(f => f.id === id ? { ...f, description: desc } : f);
+    } else {
+      const [newF] = await api('POST', 'fabrics', { rd_number: rd, description: desc });
+      fabrics.push(newF);
+    }
+    closeModal('fabricModal');
+    renderFabricTable();
+    showToast('Fabric saved!', 'success');
+  } catch (e) {
+    showToast('Error: ' + e.message, 'error');
+  }
+}
+
+async function deleteFabric(id, rd) {
+  if (!confirm(`Delete fabric ${rd}? This will fail if styles are using it.`)) return;
+  try {
+    await api('DELETE', `fabrics?id=eq.${id}`, null);
+    fabrics = fabrics.filter(f => f.id !== id);
+    renderFabricTable();
+    showToast('Deleted.', 'success');
+  } catch (e) { showToast('Error: ' + e.message, 'error'); }
+}
+
+// ─── STYLE CRUD ───────────────────────────────────────────────────────────
+
+function showStyleModal(data = null) {
+  document.getElementById('styleModalTitle').textContent = data ? 'Edit Style' : 'Add Style';
+  document.getElementById('styleEditId').value = data?.id || '';
+  document.getElementById('styleNumber').value = data?.style_number || '';
+  document.getElementById('styleNumber').disabled = !!data;
+  document.getElementById('styleBrand').value = data?.brand || '';
+  document.getElementById('styleBrand').disabled = !!data;
+  document.getElementById('styleSeason').value = data?.season || '';
+  document.getElementById('styleRdActual').value = data?.rd_actual || '';
+  document.getElementById('styleRdSub').value = data?.rd_substitute || '';
+  document.getElementById('styleMcLink').value = data?.mc_link || '';
+  document.getElementById('styleModal').style.display = 'flex';
+}
+
+function editStyle(s) { showStyleModal(s); }
+
+async function saveStyle() {
+  const id = document.getElementById('styleEditId').value;
+  const styleNum = document.getElementById('styleNumber').value.trim();
+  const brand = document.getElementById('styleBrand').value;
+  const season = document.getElementById('styleSeason').value.trim();
+  const rdActual = document.getElementById('styleRdActual').value.trim();
+  const rdSub = document.getElementById('styleRdSub').value.trim() || null;
+  const mcLink = document.getElementById('styleMcLink').value.trim() || null;
+
+  if (!styleNum || !brand || !season || !rdActual) { showToast('Fill required fields', 'error'); return; }
+  if (!fabrics.find(f => f.rd_number === rdActual)) { showToast(`Fabric ${rdActual} not found. Add it first.`, 'error'); return; }
+  if (rdSub && !fabrics.find(f => f.rd_number === rdSub)) { showToast(`Substitute fabric ${rdSub} not found.`, 'error'); return; }
+
+  const body = { season, rd_actual: rdActual, rd_substitute: rdSub, mc_link: mcLink };
+  try {
+    if (id) {
+      await api('PATCH', `styles?id=eq.${id}`, body);
+      styles = styles.map(s => s.id === id ? { ...s, ...body } : s);
+    } else {
+      const [newS] = await api('POST', 'styles', { style_number: styleNum, brand, ...body });
+      styles.push(newS);
+    }
+    closeModal('styleModal');
+    renderStyleTable();
+    populateSeasonFilter();
+    showToast('Style saved!', 'success');
+  } catch (e) { showToast('Error: ' + e.message, 'error'); }
+}
+
+async function deleteStyle(id, styleNum) {
+  if (!confirm(`Delete style ${styleNum}?`)) return;
+  try {
+    await fetch(`${SUPABASE_URL}/rest/v1/styles?id=eq.${id}`, {
+      method: 'DELETE',
+      headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` }
+    });
+    styles = styles.filter(s => s.id !== id);
+    renderStyleTable();
+    showToast('Deleted.', 'success');
+  } catch (e) { showToast('Error: ' + e.message, 'error'); }
+}
+
+// ─── SEASON CLEAR ─────────────────────────────────────────────────────────
+
+async function confirmClearStyles() {
+  const season = document.getElementById('filterSeason').value;
+  const brand = document.getElementById('filterBrand').value;
+  if (!season) { showToast('Select a season first to clear', 'error'); return; }
+  const msg = brand
+    ? `Delete ALL ${brand} styles for season ${season}?`
+    : `Delete ALL styles for season ${season} (all brands)?`;
+  if (!confirm(msg + '\n\nFabric (RD) data will be kept.')) return;
+  try {
+    let url = `${SUPABASE_URL}/rest/v1/styles?season=eq.${season}`;
+    if (brand) url += `&brand=eq.${brand}`;
+    await fetch(url, {
+      method: 'DELETE',
+      headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` }
+    });
+    styles = styles.filter(s => s.season !== season || (brand && s.brand !== brand));
+    renderStyleTable();
+    populateSeasonFilter();
+    showToast('Season cleared!', 'success');
+  } catch (e) { showToast('Error: ' + e.message, 'error'); }
+}
+
+// ─── CSV IMPORT ───────────────────────────────────────────────────────────
+
+function showImportModal() {
+  document.getElementById('csvInput').value = '';
+  document.getElementById('importPreview').textContent = '';
+  switchImportTab('styles');
+  document.getElementById('importModal').style.display = 'flex';
+}
+
+function switchImportTab(tab) {
+  importTab = tab;
+  document.getElementById('importHintStyles').style.display = tab === 'styles' ? '' : 'none';
+  document.getElementById('importHintFabrics').style.display = tab === 'fabrics' ? '' : 'none';
+  document.getElementById('importTabStyles').style.background = tab === 'styles' ? 'var(--surface2)' : '';
+  document.getElementById('importTabFabrics').style.background = tab === 'fabrics' ? 'var(--surface2)' : '';
+}
+
+function parseCSV(text) {
+  const lines = text.trim().split('\n').filter(l => l.trim());
+  if (lines.length < 2) return [];
+  const headers = lines[0].split(',').map(h => h.trim().toLowerCase().replace(/[^a-z_]/g, ''));
+  return lines.slice(1).map(line => {
+    const vals = [];
+    let cur = '', inQ = false;
+    for (const ch of line) {
+      if (ch === '"') { inQ = !inQ; continue; }
+      if (ch === ',' && !inQ) { vals.push(cur.trim()); cur = ''; continue; }
+      cur += ch;
+    }
+    vals.push(cur.trim());
+    const obj = {};
+    headers.forEach((h, i) => { obj[h] = vals[i] || ''; });
+    return obj;
+  });
+}
+
+async function runImport() {
+  const text = document.getElementById('csvInput').value.trim();
+  if (!text) { showToast('Paste CSV data first', 'error'); return; }
+  const rows = parseCSV(text);
+  if (!rows.length) { showToast('No valid rows found', 'error'); return; }
+
+  document.getElementById('importPreview').textContent = `Processing ${rows.length} rows...`;
+
+  let ok = 0, fail = 0;
+
+  if (importTab === 'fabrics') {
+    for (const row of rows) {
+      if (!row.rd_number) { fail++; continue; }
+      try {
+        const [f] = await api('POST', 'fabrics', { rd_number: row.rd_number, description: row.description || null });
+        fabrics.push(f);
+        ok++;
+      } catch { fail++; }
+    }
+  } else {
+    for (const row of rows) {
+      if (!row.style_number || !row.brand || !row.season || !row.rd_actual) { fail++; continue; }
+      const body = {
+        style_number: row.style_number, brand: row.brand.toUpperCase(),
+        season: row.season, rd_actual: row.rd_actual,
+        rd_substitute: row.rd_substitute || null, mc_link: row.mc_link || null
+      };
+      try {
+        const [s] = await api('POST', 'styles', body);
+        styles.push(s);
+        ok++;
+      } catch { fail++; }
+    }
+  }
+
+  renderFabricTable();
+  renderStyleTable();
+  populateSeasonFilter();
+  document.getElementById('importPreview').textContent = `Done: ${ok} imported, ${fail} failed`;
+  showToast(`Imported ${ok} rows${fail ? `, ${fail} failed` : ''}`, ok > 0 ? 'success' : 'error');
+}
+
+// ─── UTILS ─────────────────────────────────────────────────────────────────
+
+function closeModal(id, e) {
+  if (e && e.target !== document.getElementById(id)) return;
+  document.getElementById(id).style.display = 'none';
+}
+
+let toastTimer;
+function showToast(msg, type = 'success') {
+  const t = document.getElementById('toast');
+  t.textContent = (type === 'success' ? '✓ ' : '✕ ') + msg;
+  t.className = `toast ${type}`;
+  t.style.display = 'flex';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.style.display = 'none'; }, 3000);
+}
+
+// Init
+loadData();
+</script>
+</body>
+</html>
